@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Leen — Queen of December</title>
+<meta name="description" content="A galaxy made for Leen's birthday.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05020d;color:#fff;
+ font-family:Georgia,'Times New Roman',serif}
+#scene{position:fixed;inset:0}
+canvas{display:block}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+ background:radial-gradient(ellipse at center,transparent 52%,rgba(2,0,10,.75) 100%)}
+.act{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;padding:20px;opacity:0;pointer-events:none;
+ transition:opacity .9s ease}
+.act.on{opacity:1;pointer-events:auto}
+.script{font-family:'Segoe Script','Brush Script MT','Apple Chancery',cursive;font-weight:400}
+.kicker{letter-spacing:.42em;text-transform:uppercase;font-size:11px;color:#ffd9ec;opacity:.9}
+h1.title{font-size:clamp(34px,8vw,72px);line-height:1.15;margin:14px 0 8px;
+ text-shadow:0 0 18px rgba(255,105,180,.85),0 0 55px rgba(255,60,150,.55)}
+.sub{font-size:clamp(15px,3.6vw,21px);color:#ffe9f4;opacity:.95;max-width:640px;line-height:1.55}
+.gold{color:#ffd98a;text-shadow:0 0 16px rgba(255,190,80,.8)}
+/* gift */
+#gift{position:relative;width:170px;height:170px;margin:26px 0 6px;cursor:pointer;
+ animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 0 34px rgba(255,90,170,.75))}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-16px) rotate(1.5deg)}}
+.g-box{position:absolute;left:20px;bottom:8px;width:130px;height:104px;border-radius:10px;
+ background:linear-gradient(145deg,#ff5fa2,#c2185b 60%,#8e0e45);
+ box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),inset -18px -18px 34px rgba(0,0,0,.35)}
+.g-lid{position:absolute;left:10px;bottom:104px;width:150px;height:34px;border-radius:10px;
+ background:linear-gradient(145deg,#ff8fbc,#e91e63);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+.g-ribbon-v{position:absolute;left:76px;bottom:8px;width:18px;height:130px;
+ background:linear-gradient(#ffe6a3,#f5b942)}
+.g-bow{position:absolute;left:50%;bottom:132px;width:74px;height:40px;transform:translateX(-50%)}
+.g-bow:before,.g-bow:after{content:"";position:absolute;top:4px;width:36px;height:30px;
+ border:7px solid #ffd98a;border-radius:50%}
+.g-bow:before{left:0;transform:rotate(-24deg)} .g-bow:after{right:0;transform:rotate(24deg)}
+.tap-hint{animation:pulse 1.8s ease-in-out infinite;font-size:15px;letter-spacing:.18em;
+ text-transform:uppercase;color:#ffd9ec}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.spark{position:absolute;color:#ffe6a3;animation:tw 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(35deg)}}
+/* buttons + chrome */
+.btn{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,217,138,.75);color:#fff;
+ background:linear-gradient(145deg,rgba(233,30,99,.85),rgba(142,14,69,.85));
+ padding:13px 30px;border-radius:999px;font-family:Georgia,serif;font-size:16px;letter-spacing:.08em;
+ box-shadow:0 0 24px rgba(255,80,160,.55);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:scale(1.06);box-shadow:0 0 38px rgba(255,80,160,.9)}
+#musicBtn{position:fixed;top:14px;right:14px;z-index:30;display:none}
+#progress{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;
+ display:flex;gap:8px;pointer-events:none}
+#progress i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.28);display:block}
+#progress i.done{background:#ffd98a;box-shadow:0 0 10px #ffd98a}
+.corner-note{position:fixed;left:16px;bottom:14px;z-index:30;font-size:12px;letter-spacing:.22em;
+ text-transform:uppercase;color:rgba(255,233,244,.65);pointer-events:none}
+/* galaxy act */
+#act-galaxy{justify-content:flex-start;padding-top:6vh;pointer-events:none}
+#act-galaxy .btn{pointer-events:auto}
+#galaxyNext{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);z-index:6}
+#galaxyNext:hover{transform:translateX(-50%) scale(1.06)}
+.star-btn{position:fixed;z-index:6;width:52px;height:52px;border:none;background:none;cursor:pointer;
+ font-size:34px;color:#ffe6a3;text-shadow:0 0 14px #ffb84d,0 0 34px #ff8fbc;
+ animation:starpulse 2.2s ease-in-out infinite;display:none}
+@keyframes starpulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.3) rotate(18deg)}}
+.drag-hint{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);z-index:6;
+ font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,233,244,.8);
+ pointer-events:none;white-space:nowrap}
+/* cards / modal */
+.modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+ background:rgba(5,0,16,.66);backdrop-filter:blur(4px);padding:20px}
+.modal.on{display:flex}
+.card{max-width:460px;width:100%;background:linear-gradient(160deg,#fff7fb,#ffe3f0);
+ color:#57102f;border-radius:22px;padding:34px 30px;text-align:center;position:relative;
+ box-shadow:0 0 60px rgba(255,105,180,.65);animation:cardin .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cardin{from{transform:scale(.7) translateY(50px);opacity:0}to{transform:none;opacity:1}}
+.card h3{font-size:32px;margin:6px 0 12px;color:#c2185b}
+.card p{font-size:18px;line-height:1.65;margin:0 0 20px}
+/* lock */
+.lock-panel{background:rgba(20,4,34,.72);border:1px solid rgba(255,217,138,.5);border-radius:26px;
+ padding:30px 34px;backdrop-filter:blur(8px);box-shadow:0 0 55px rgba(255,80,160,.45)}
+.lock-panel.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-13px)}40%{transform:translateX(13px)}
+ 60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
+.padlock{font-size:58px;filter:drop-shadow(0 0 18px rgba(255,190,80,.9))}
+.pw-wrap{display:flex;align-items:center;gap:8px;margin:20px auto 6px;max-width:320px;
+ background:rgba(255,255,255,.09);border:1px solid rgba(255,217,138,.65);
+ border-radius:999px;padding:6px 8px 6px 20px}
+.pw-wrap:focus-within{box-shadow:0 0 22px rgba(255,140,190,.65)}
+#pwInput{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;
+ font-family:Georgia,serif;font-size:18px;letter-spacing:.06em;text-align:center}
+#pwInput::placeholder{color:rgba(255,233,244,.55);letter-spacing:.02em}
+#pwToggle{flex:none;border:none;cursor:pointer;background:rgba(255,255,255,.12);
+ color:#ffd9ec;width:40px;height:40px;border-radius:50%;font-size:17px;transition:.15s}
+#pwToggle:hover{background:rgba(255,105,180,.45)}
+#unlockBtn{margin-top:14px}
+#unlockBtn:disabled{opacity:.55;cursor:wait;transform:none}
+#lockMsg{min-height:24px;margin:12px 0 0;font-size:15px;color:#ffb3d1;line-height:1.45}
+#lockMsg.ok{color:#69f0ae}
+/* album */
+#act-album{justify-content:flex-start;padding:3.2vh 14px 20px;background:rgba(5,2,13,.42)}
+#act-lock,#act-letter{background:rgba(5,2,13,.45)}
+#albumStage{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px;
+ width:min(100%,1020px);margin:14px 0 16px}
+.polaroid{position:relative;width:100%;min-width:0;overflow:hidden;margin:0;background:#fff;padding:6px 6px 8px;
+ border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 22px rgba(255,140,190,.35);
+ cursor:pointer;transition:transform .35s;opacity:0}
+.polaroid img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:2px}
+.polaroid figcaption{color:#8e0e45;font-size:12px;margin-top:5px;white-space:nowrap;overflow:hidden;
+ font-family:'Segoe Script','Brush Script MT',cursive}
+.polaroid:hover{transform:scale(1.14) rotate(0deg)!important;z-index:9}
+.polaroid.in{animation:flyin 1s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes flyin{from{opacity:0;transform:translateY(38vh) scale(.35) rotate(20deg)}
+ to{opacity:1;transform:var(--pos)}}
+@media (max-width:760px){#albumStage{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+ .polaroid figcaption{font-size:9.5px}}
+#photoModal img{width:100%;max-height:62vh;object-fit:contain;border-radius:10px;background:#14041f}
+#photoCap{font-size:19px;margin:14px 0 4px}
+.navrow{display:flex;gap:12px;justify-content:center;margin-top:14px}
+/* letter */
+.letter{background:linear-gradient(165deg,#fffaf2,#ffedd8);color:#4a2436;max-width:620px;width:100%;
+ border-radius:8px;padding:38px 40px;text-align:left;position:relative;
+ box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 44px rgba(255,190,110,.35);
+ font-size:clamp(16px,2.6vw,19px);line-height:1.75;max-height:76vh;overflow:auto}
+.letter:before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);
+ width:150px;height:30px;background:rgba(255,183,213,.75);border-radius:3px}
+.letter h3{font-size:34px;color:#c2185b;margin:4px 0 14px;text-align:center}
+.letter .hl{background:linear-gradient(transparent 55%,rgba(255,217,138,.85) 55%);padding:0 3px}
+.letter .sign{text-align:right;font-size:26px;color:#c2185b;margin-top:16px}
+.cursor-blink:after{content:"▍";color:#e91e63;animation:pulse 1s infinite}
+/* finale */
+#act-finale{justify-content:flex-start;padding-top:5vh;pointer-events:none}
+#act-finale .btn{pointer-events:auto}
+#finaleTitle{font-size:clamp(36px,8vw,78px);line-height:1.08;margin:8px 0;
+ background:linear-gradient(92deg,#ffd98a,#ff8fbc,#fff,#ffd98a);background-size:220% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:shine 3.4s linear infinite;filter:drop-shadow(0 0 26px rgba(255,120,180,.65))}
+@keyframes shine{to{background-position:220% 0}}
+#finaleBtns{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:6;
+ display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:94vw}
+@media (max-width:560px){.lock-panel{padding:26px 20px;width:94vw}
+ .letter{padding:30px 24px}.corner-note{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.2s!important}}
+</style>
+</head>
+<body>
+<div id="scene"></div><div class="vignette"></div>
+<button id="musicBtn" class="btn" aria-label="Toggle music">♪ Music on</button>
+<div class="corner-note">For Leen · Queen of December</div>
+<div id="progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<!-- ACT 0 -->
+<section class="act on" id="act-gift">
+ <div class="kicker">✦ A galaxy was made for you ✦</div>
+ <h1 class="title script">Tonight, the universe<br>celebrates you, <span class="gold">Leen</span>.</h1>
+ <div id="gift" role="button" aria-label="Open your gift" tabindex="0">
+  <div class="g-box"></div><div class="g-ribbon-v"></div><div class="g-lid"></div><div class="g-bow"></div>
+ </div>
+ <div class="tap-hint">Tap to open your gift</div>
+ <p class="sub" style="margin-top:14px">22 December · the Queen of December deserves a whole galaxy.</p>
+</section>
+
+<!-- ACT 2 -->
+<section class="act" id="act-galaxy">
+ <div class="kicker">✦ Her galaxy ✦</div>
+ <h1 class="title script" style="font-size:clamp(30px,7vw,58px)">Leen's Galaxy</h1>
+ <p class="sub">Every star here lit up for your birthday.</p>
+</section>
+<div class="drag-hint" id="dragHint" style="display:none">Drag to spin · tap the golden stars ✦</div>
+<button class="btn" id="galaxyNext" style="display:none">Continue ✦</button>
+
+<!-- ACT 3 -->
+<section class="act" id="act-lock">
+ <div class="lock-panel" id="lockPanel">
+  <div class="padlock">👑</div>
+  <h2 class="script" style="font-size:34px;margin:8px 0 4px">One little lock…</h2>
+  <p class="sub" style="font-size:16px">Enter the year of the Queen of December + her nickname</p>
+  <form id="lockForm" autocomplete="off">
+   <div class="pw-wrap">
+    <input id="pwInput" type="password" placeholder="Her secret password"
+     aria-label="Password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="pwToggle" type="button" aria-label="Show password">👁</button>
+   </div>
+   <button class="btn" id="unlockBtn" type="submit">Unlock her album ✦</button>
+   <p id="lockMsg" role="status"></p>
+  </form>
+ </div>
+</section>
+
+<!-- ACT 4 -->
+<section class="act" id="act-album">
+ <div class="kicker">✦ The album of the Queen ✦</div>
+ <h1 class="title script" style="font-size:clamp(28px,6.5vw,50px);margin:8px 0 0">Fourteen reasons to smile</h1>
+ <div id="albumStage"></div>
+ <button class="btn" id="albumNext">Continue ✦</button>
+</section>
+
+<!-- ACT 5 -->
+<section class="act" id="act-letter">
+ <div class="letter">
+  <h3 class="script">Happy Birthday, Leen</h3>
+  <div id="letterText"></div>
+  <div class="sign script" id="letterSign" style="opacity:0">— Hassan</div>
+ </div>
+ <button class="btn" id="letterNext" style="margin-top:22px;display:none">One last surprise ✦</button>
+</section>
+
+<!-- ACT 6 -->
+<section class="act" id="act-finale">
+ <div class="kicker">✦ Make a wish, Leen ✦</div>
+ <h1 id="finaleTitle" class="script">Happy Birthday<br>Leen!</h1>
+ 
+</section>
+<p class="sub" id="finaleSub" style="display:none;position:fixed;bottom:112px;left:50%;
+ transform:translateX(-50%);z-index:6;width:92vw;background:rgba(10,2,24,.55);
+ padding:9px 18px;border-radius:999px">Close your eyes, make a wish… then tap the candles out.</p>
+<div id="finaleBtns" style="display:none">
+ <button class="btn" id="blowBtn">🕯 Blow the candles</button>
+ <button class="btn" id="replayBtn" style="display:none">↻ Replay her galaxy</button>
+</div>
+
+<!-- dedication card -->
+<div class="modal" id="cardModal"><div class="card">
+ <div style="font-size:40px">✦</div><h3 class="script" id="cardTitle"></h3>
+ <p id="cardBody"></p><button class="btn" id="cardClose">Back to her galaxy ♥</button>
+</div></div>
+
+<!-- photo viewer -->
+<div class="modal" id="photoModal"><div class="card" style="max-width:560px;padding:22px">
+ <img id="photoBig" alt="Leen">
+ <div id="photoCap" class="script"></div>
+ <div class="navrow">
+  <button class="btn" id="photoPrev">‹ Prev</button>
+  <button class="btn" id="photoClose">Close</button>
+  <button class="btn" id="photoNext">Next ›</button>
+ </div>
+</div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+"use strict";
+var REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var MOBILE=Math.min(innerWidth,innerHeight)<620;
+function $(id){return document.getElementById(id)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+
+/* ---------- music ---------- */
+var audio=new Audio('music.mp3');audio.loop=true;audio.volume=0;
+var musicOn=true,musicStarted=false;
+function startMusic(){if(musicStarted)return;musicStarted=true;
+ audio.play().then(function(){$('musicBtn').style.display='block';
+  var v=0,iv=setInterval(function(){v=Math.min(.85,v+.03);audio.volume=v;
+   if(v>=.85)clearInterval(iv)},90)}).catch(function(){$('musicBtn').style.display='block';
+  $('musicBtn').textContent='▶ Play music';musicStarted=false})}
+$('musicBtn').onclick=function(){if(!musicStarted){musicOn=true;startMusic();
+  $('musicBtn').textContent='♪ Music on';return}
+ musicOn=!musicOn;audio.volume=musicOn?.85:0;
+ $('musicBtn').textContent=musicOn?'♪ Music on':'♪ Music off'};
+
+/* ---------- three scene ---------- */
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+$('scene').appendChild(renderer.domElement);
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x05020d);
+scene.fog=new THREE.FogExp2(0x05020d,.012);
+var camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,300);
+camera.position.set(0,7,34);
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.enablePan=false;controls.enabled=false;
+controls.minDistance=9;controls.maxDistance=44;controls.maxPolarAngle=Math.PI*.72;
+controls.autoRotate=!REDUCED;controls.autoRotateSpeed=.7;
+
+function glowTexture(){var c=document.createElement('canvas');c.width=c.height=64;
+ var g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.75)');
+ gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+ return new THREE.CanvasTexture(c)}
+var GLOW=glowTexture();
+function pointsMaterial(size,opacity){return new THREE.PointsMaterial({size:size,map:GLOW,
+ vertexColors:true,transparent:true,opacity:opacity,depthWrite:false,
+ blending:THREE.AdditiveBlending,sizeAttenuation:true})}
+var PALETTE=[new THREE.Color(0xff5fa2),new THREE.Color(0xffb3d1),new THREE.Color(0xffd98a),
+ new THREE.Color(0xffffff),new THREE.Color(0xa8d8ff),new THREE.Color(0xff8fbc)];
+
+/* starfield */
+(function(){var n=MOBILE?1400:2600,pos=new Float32Array(n*3),col=new Float32Array(n*3);
+ for(var i=0;i<n;i++){var r=55+Math.random()*70,th=Math.random()*Math.PI*2,
+  ph=Math.acos(2*Math.random()-1);
+  pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.cos(ph)*.7;pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);
+  var c=PALETTE[Math.floor(Math.random()*PALETTE.length)];
+  col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+ var g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ scene.add(new THREE.Points(g,pointsMaterial(.55,.9)))})();
+
+/* galaxy */
+var galaxy=new THREE.Group();galaxy.rotation.z=.16;galaxy.visible=false;scene.add(galaxy);
+(function(){var n=MOBILE?6500:12000,pos=new Float32Array(n*3),col=new Float32Array(n*3);
+ var arms=3,spin=1.15;
+ for(var i=0;i<n;i++){var r=Math.pow(Math.random(),.62)*13.5;
+  var branch=(i%arms)/arms*Math.PI*2,ang=branch+r*spin;
+  var spread=.55*(1-r/16)+.08;
+  var rx=(Math.random()+Math.random()+Math.random()-1.5)*spread*2.1;
+  var ry=(Math.random()+Math.random()+Math.random()-1.5)*spread*.62;
+  var rz=(Math.random()+Math.random()+Math.random()-1.5)*spread*2.1;
+  pos[i*3]=Math.cos(ang)*r+rx;pos[i*3+1]=ry*(1-r/22);pos[i*3+2]=Math.sin(ang)*r+rz;
+  var t=r/13.5,c;
+  if(t<.16)c=new THREE.Color(0xfff3d6);
+  else if(t<.45)c=PALETTE[Math.random()<.6?2:1];
+  else c=PALETTE[Math.random()<.72?0:(Math.random()<.5?4:3)];
+  var b=.55+Math.random()*.65;
+  col[i*3]=c.r*b;col[i*3+1]=c.g*b;col[i*3+2]=c.b*b}
+ var g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ galaxy.add(new THREE.Points(g,pointsMaterial(MOBILE?.17:.15,.95)));
+ /* bright core */
+ var core=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd9a0,
+  transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+ core.scale.set(5.6,5.6,1);core.material.opacity=.5;galaxy.add(core)})();
+
+/* orbiting phrases */
+var PHRASES=['HAPPY BIRTHDAY','QUEEN OF DECEMBER','YOU ARE MAGIC','كل سنة وانتِ طيبة',
+ 'TODAY WE CELEBRATE YOU','ONE OF A KIND','عيد ميلاد سعيد','LEEN ✦ 22 DECEMBER'];
+var phraseSprites=[];
+function textSprite(text){var c=document.createElement('canvas');c.width=1024;c.height=128;
+ var g=c.getContext('2d');g.font='700 62px Georgia,serif';g.textAlign='center';
+ g.textBaseline='middle';g.shadowColor='rgba(255,90,170,.95)';g.shadowBlur=22;
+ g.fillStyle='#ffe9a8';g.fillText(text,512,64);
+ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),
+  transparent:true,depthWrite:false}));
+ sp.scale.set(5.9,.74,1);return sp}
+PHRASES.forEach(function(p,i){var sp=textSprite(p);
+ /* unique radius per phrase + identical angular speed, so the angular
+    gaps between phrases never close and phrases can't collide */
+ sp.userData={r:8.6+i*.95,ang:i/PHRASES.length*Math.PI*2+(i%2)*.18,
+  y:.35+(i%4)*.55,speed:.055};
+ galaxy.add(sp);phraseSprites.push(sp)});
+
+/* particle cake + candles + crown */
+var cake=new THREE.Group();cake.position.y=.4;galaxy.add(cake);
+var flames=[];
+(function(){var tiers=[{r:2.55,h:.95,y:0,c:0xff5fa2},{r:1.95,h:.85,y:.95,c:0xffb3d1},
+  {r:1.35,h:.8,y:1.8,c:0xfff0f7}],pos=[],col=[];
+ tiers.forEach(function(t){var n=Math.floor(t.r*1500);
+  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,top=Math.random()<.42;
+   var rr=top?t.r*Math.sqrt(Math.random()):t.r*(0.97+Math.random()*.05);
+   var y=top?t.y+t.h:t.y+Math.random()*t.h;
+   pos.push(Math.cos(a)*rr,y,Math.sin(a)*rr);
+   var c=new THREE.Color(Math.random()<.12?0xffd98a:t.c),b=.5+Math.random()*.42;
+   col.push(c.r*b,c.g*b,c.b*b)}});
+ /* icing drips */
+ for(var d=0;d<900;d++){var a2=Math.random()*Math.PI*2,tier=tiers[d%3];
+  pos.push(Math.cos(a2)*tier.r,tier.y+tier.h-Math.random()*.34,Math.sin(a2)*tier.r);
+  var cc=new THREE.Color(0xffffff);col.push(cc.r,cc.g,cc.b)}
+ var g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+ g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(col),3));
+ cake.add(new THREE.Points(g,pointsMaterial(.085,.92)));
+ /* plate glow */
+ var plate=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xff9ec4,
+  transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
+ plate.scale.set(7,2,1);plate.material.opacity=.28;plate.position.y=-.25;cake.add(plate);
+ /* candles */
+ for(var k=0;k<5;k++){var ang=k/5*Math.PI*2,cr=.72;
+  var candle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.85,10),
+   new THREE.MeshBasicMaterial({color:k%2?0xffd98a:0xff8fbc}));
+  candle.position.set(Math.cos(ang)*cr,3.0,Math.sin(ang)*cr);cake.add(candle);
+  var flame=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffc46b,
+   transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));
+  flame.scale.set(.62,.95,1);flame.position.set(Math.cos(ang)*cr,3.62,Math.sin(ang)*cr);
+  flame.userData.phase=Math.random()*9;candle.userData.flame=flame;
+  cake.add(flame);flames.push(flame)}
+ /* crown of stars */
+ var cpos=[],ccol=[];
+ for(var s=0;s<700;s++){var t=s/700,a3=t*Math.PI*2;
+  var peak=Math.abs(((t*5)%1)-.5)*2; /* 5 points */
+  var y=4.55+peak*.85+ (Math.random()-.5)*.13,rr2=1.55+(Math.random()-.5)*.14;
+  cpos.push(Math.cos(a3)*rr2,y,Math.sin(a3)*rr2);
+  var gc=new THREE.Color(Math.random()<.16?0xff5fa2:0xffd98a);
+  ccol.push(gc.r,gc.g,gc.b)}
+ for(var s2=0;s2<500;s2++){var a4=Math.random()*Math.PI*2;
+  cpos.push(Math.cos(a4)*1.55,4.42+Math.random()*.2,Math.sin(a4)*1.55);
+  var gc2=new THREE.Color(0xffe6a3);ccol.push(gc2.r,gc2.g,gc2.b)}
+ var cg=new THREE.BufferGeometry();
+ cg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(cpos),3));
+ cg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(ccol),3));
+ var crown=new THREE.Points(cg,pointsMaterial(.13,1));crown.name='crown';cake.add(crown)})();
+
+/* winter snow sparkle */
+var snow;
+(function(){var n=MOBILE?500:1000,pos=new Float32Array(n*3),col=new Float32Array(n*3);
+ for(var i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*46;pos[i*3+1]=(Math.random()-.5)*30;
+  pos[i*3+2]=(Math.random()-.5)*46;
+  var c=Math.random()<.7?new THREE.Color(0xffffff):new THREE.Color(0xa8d8ff);
+  col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+ var g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ snow=new THREE.Points(g,pointsMaterial(.14,.8));snow.visible=false;scene.add(snow)})();
+
+/* tunnel */
+var tunnel;
+(function(){var n=MOBILE?1600:3000,pos=new Float32Array(n*3),col=new Float32Array(n*3);
+ for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,r=3.4+Math.random()*7;
+  pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.sin(a)*r*.72+2;pos[i*3+2]=-Math.random()*70+18;
+  var c=PALETTE[Math.floor(Math.random()*PALETTE.length)];
+  col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+ var g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ tunnel=new THREE.Points(g,pointsMaterial(.22,.95));tunnel.visible=false;scene.add(tunnel)})();
+
+/* burst + fireworks particle systems */
+function makeBurst(n){var pos=new Float32Array(n*3),col=new Float32Array(n*3),
+ vel=new Float32Array(n*3);
+ var g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ var pts=new THREE.Points(g,pointsMaterial(.2,1));pts.visible=false;scene.add(pts);
+ return{pts:pts,pos:pos,col:col,vel:vel,n:n,life:0,
+  fire:function(x,y,z,power){this.life=1;this.pts.visible=true;
+   for(var i=0;i<n;i++){pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
+    var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),
+     sp=(.35+Math.random()*.85)*power;
+    vel[i*3]=sp*Math.sin(ph)*Math.cos(th);vel[i*3+1]=sp*Math.cos(ph);
+    vel[i*3+2]=sp*Math.sin(ph)*Math.sin(th);
+    var c=PALETTE[Math.floor(Math.random()*PALETTE.length)];
+    col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+   g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true},
+  step:function(dt,grav){if(this.life<=0)return;this.life-=dt*.42;
+   for(var i=0;i<n;i++){vel[i*3+1]-=grav*dt;
+    pos[i*3]+=vel[i*3]*dt*7;pos[i*3+1]+=vel[i*3+1]*dt*7;pos[i*3+2]+=vel[i*3+2]*dt*7}
+   this.pts.material.opacity=clamp(this.life,0,1);
+   this.pts.geometry.attributes.position.needsUpdate=true;
+   if(this.life<=0)this.pts.visible=false}}}
+var burst=makeBurst(MOBILE?900:1600);
+var fireworks=[makeBurst(650),makeBurst(650),makeBurst(650),makeBurst(650),makeBurst(650)];
+var fwTimer=0,fwOn=false;
+
+/* ---------- act flow ---------- */
+var actIndex=0;
+function setProgress(n){actIndex=n;
+ var dots=$('progress').children;
+ for(var i=0;i<dots.length;i++)dots[i].className=i<=n?'done':''}
+function showAct(id,n){['act-gift','act-galaxy','act-lock','act-album','act-letter','act-finale']
+ .forEach(function(a){$(a).classList.toggle('on',a===id)});
+ $('galaxyNext').style.display=id==='act-galaxy'?'block':'none';
+ $('dragHint').style.display=id==='act-galaxy'?'block':'none';
+ $('finaleBtns').style.display=id==='act-finale'?'flex':'none';
+ $('finaleSub').style.display=id==='act-finale'?'block':'none';
+ starBtns.forEach(function(b){b.style.display=id==='act-galaxy'?'block':'none'});
+ phraseSprites.forEach(function(sp){sp.visible=(id==='act-galaxy'||id===null)});
+ setProgress(n)}
+var camAnim=null;
+function flyCamera(toPos,toTarget,dur,done){camAnim={t:0,dur:dur,
+ fromP:camera.position.clone(),toP:toPos,fromT:controls.target.clone(),toT:toTarget,done:done};
+ controls.enabled=false}
+
+/* dedication stars */
+var CARDS=[
+ {t:'Queen of December',b:'December has many days, Leen — but only one queen. Today the whole month bows to you. Happy birthday.'},
+ {t:'You Are Magic',b:'You light up every room you walk into, Leen. The world is simply better with you in it.'},
+ {t:'A Wish For Your Year',b:'May this year bring you everything you quietly wished for — and a few beautiful surprises you never saw coming.'},
+ {t:'One of a Kind',b:'There are billions of stars in this galaxy, and still none of them shine exactly like you.'},
+ {t:'كل سنة وانتِ طيبة',b:'عيد ميلاد سعيد يا لين. سنة جديدة سعيدة عليكِ، مليئة بالضحك والنجاح وكل ما يتمناه قلبك.'}];
+var starBtns=[];
+var starPos=[[6,34],[88,30],[9,70],[89,66],[90,82]];
+CARDS.forEach(function(card,i){var b=document.createElement('button');
+ b.className='star-btn';b.textContent='✦';b.setAttribute('aria-label',card.t);
+ b.style.left=starPos[i][0]+'vw';b.style.top=starPos[i][1]+'vh';
+ b.style.animationDelay=(i*.4)+'s';
+ b.onclick=function(){$('cardTitle').textContent=card.t;
+  $('cardBody').textContent=card.b;$('cardModal').classList.add('on')};
+ document.body.appendChild(b);starBtns.push(b)});
+$('cardClose').onclick=function(){$('cardModal').classList.remove('on')};
+
+/* gift -> burst/tunnel -> galaxy */
+var opened=false;
+function openGift(){if(opened)return;opened=true;startMusic();
+ $('gift').style.transition='transform .5s,opacity .5s';
+ $('gift').style.transform='scale(1.7)';$('gift').style.opacity='0';
+ burst.fire(0,3.4,6,1.5);
+ setTimeout(function(){showAct(null,1);tunnel.visible=true;galaxy.visible=true;snow.visible=true;
+  flyCamera(new THREE.Vector3(0,8.5,MOBILE?29:21),new THREE.Vector3(0,1.6,0),REDUCED?.6:3.4,function(){
+   tunnel.visible=false;controls.enabled=true;showAct('act-galaxy',2)})},REDUCED?150:650)}
+$('gift').addEventListener('click',openGift);
+$('gift').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')openGift()});
+$('galaxyNext').onclick=function(){controls.enabled=false;showAct('act-lock',3)};
+
+/* ---------- album lock: real client-side decryption ----------
+   Photos ship only as AES-256-GCM encrypted blobs (photos-enc/*.enc,
+   base64 of IV || ciphertext || auth tag). The key is derived in the
+   browser from the typed password via PBKDF2-SHA256. The password
+   itself is never stored anywhere in this site. */
+var ENC_SALT_B64='xShxLFY03x5x6f6VX5lpUQ==',ENC_ITER=310000,ENC_COUNT=14;
+var photoURLs=[],albumUnlocked=false;
+function b64ToBytes(b64){var bin=atob(b64),out=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+function encName(i){return 'photos-enc/photo-'+(i<9?'0':'')+(i+1)+'.enc'}
+function lockSay(msg,ok){var el=$('lockMsg');el.textContent=msg;
+ el.className=ok?'ok':''}
+$('pwToggle').onclick=function(){var inp=$('pwInput');
+ var show=inp.type==='password';inp.type=show?'text':'password';
+ this.textContent=show?'🙈':'👁';
+ this.setAttribute('aria-label',show?'Hide password':'Show password');
+ inp.focus()};
+async function tryUnlock(password){
+ if(!window.crypto||!crypto.subtle)
+  throw new Error('unavailable');
+ var baseKey=await crypto.subtle.importKey('raw',
+  new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ var key=await crypto.subtle.deriveKey(
+  {name:'PBKDF2',salt:b64ToBytes(ENC_SALT_B64),iterations:ENC_ITER,hash:'SHA-256'},
+  baseKey,{name:'AES-GCM',length:256},false,['decrypt']);
+ var urls=[];
+ for(var i=0;i<ENC_COUNT;i++){
+  var res=await fetch(encName(i));
+  if(!res.ok)throw new Error('fetch');
+  var blob=b64ToBytes((await res.text()).trim());
+  var plain=await crypto.subtle.decrypt(
+   {name:'AES-GCM',iv:blob.slice(0,12)},key,blob.slice(12));
+  urls.push(URL.createObjectURL(new Blob([plain],{type:'image/jpeg'})))}
+ return urls}
+$('lockForm').addEventListener('submit',async function(e){e.preventDefault();
+ if(albumUnlocked)return;
+ var pw=$('pwInput').value;
+ if(!pw){lockSay('Type the password first, Your Majesty 👑');return}
+ var btn=$('unlockBtn');btn.disabled=true;
+ lockSay('Unlocking your album… ✦',true);
+ try{
+  photoURLs=await tryUnlock(pw);
+  albumUnlocked=true;$('pwInput').value='';
+  lockSay('Welcome, Queen of December 👑',true);
+  burst.fire(0,4,4,1.2);
+  setTimeout(showAlbum,850);
+ }catch(err){
+  btn.disabled=false;
+  if(err&&err.message==='unavailable')
+   lockSay('This browser cannot unlock the album here. Please open the birthday link in your browser instead of the downloaded file.');
+  else if(err&&err.message==='fetch')
+   lockSay(location.protocol==='file:'
+    ?'The album cannot unlock from the downloaded file. Please open the birthday link in your browser instead.'
+    :'The album could not be loaded. Check your connection and try again.');
+  else{
+   $('lockPanel').classList.remove('shake');
+   void $('lockPanel').offsetWidth;$('lockPanel').classList.add('shake');
+   lockSay('Hmm, that is not it. Think of your year + your nickname 💫');
+   $('pwInput').select()}
+ }});
+
+/* ---------- album ---------- */
+var CAPTIONS=['Queen of December 👑','That smile, Leen ✦','December suits you',
+ 'Pure magic ✨','A star among stars','Birthday glow, all year','One of a kind 💫',
+ 'Shine on, Leen','كل سنة وانتِ طيبة','The galaxy is jealous','Golden hour, golden girl',
+ 'Make a wish 🌟','Radiant, as always','Happy birthday, Leen 🎂'];
+var albumBuilt=false,photoIndex=0;
+function showAlbum(){if(!albumUnlocked){showAct('act-lock',3);return}
+ showAct('act-album',4);
+ flyCamera(new THREE.Vector3(0,10,27),new THREE.Vector3(0,1.2,0),2.2,function(){});
+ if(albumBuilt)return;albumBuilt=true;
+ var stage=$('albumStage');
+ for(var i=0;i<14;i++){(function(idx){
+  var fig=document.createElement('figure');fig.className='polaroid';
+  var rot=(Math.sin(idx*2.7)*3.2).toFixed(1);
+  fig.style.setProperty('--pos','rotate('+rot+'deg)');
+  fig.style.transform='rotate('+rot+'deg)';
+  fig.style.animationDelay=(idx*.13)+'s';
+  fig.innerHTML='<img src="'+photoURLs[idx]+'" alt="Leen">'
+   +'<figcaption>'+CAPTIONS[idx]+'</figcaption>';
+  fig.onclick=function(){openPhoto(idx)};
+  stage.appendChild(fig);
+  requestAnimationFrame(function(){fig.classList.add('in')});
+ })(i)}}
+function openPhoto(idx){photoIndex=(idx+14)%14;
+ $('photoBig').src=photoURLs[photoIndex];
+ $('photoCap').textContent=CAPTIONS[photoIndex];
+ $('photoModal').classList.add('on')}
+$('photoClose').onclick=function(){$('photoModal').classList.remove('on')};
+$('photoPrev').onclick=function(){openPhoto(photoIndex-1)};
+$('photoNext').onclick=function(){openPhoto(photoIndex+1)};
+var touchX=null;
+$('photoModal').addEventListener('touchstart',function(e){touchX=e.touches[0].clientX});
+$('photoModal').addEventListener('touchend',function(e){if(touchX===null)return;
+ var dx=e.changedTouches[0].clientX-touchX;
+ if(Math.abs(dx)>42)openPhoto(photoIndex+(dx<0?1:-1));touchX=null});
+$('albumNext').onclick=function(){showAct('act-letter',5);typeLetter()};
+
+/* ---------- letter ---------- */
+var LETTER='Dear Leen,\n\nToday is not just another day on the calendar. '
+ +'It is the day the <span class="hl">Queen of December</span> arrived, '
+ +'and the world quietly became a brighter place.\n\n'
+ +'I wish I could be there to celebrate you for real — to see that smile in person '
+ +'and make this day as special as you deserve. But we are so far apart, '
+ +'so I built you a galaxy instead.\n\n'
+ +'Every star in it is a wish for you: health, laughter, success, and a year '
+ +'that surprises you in the best ways. You light up every room, Leen, and '
+ +'the world is better with you in it.\n\n'
+ +'Thank you for being exactly who you are — your smile, your kindness, '
+ +'your light. May this new year of your life give you back a little of the '
+ +'happiness you give everyone around you.\n\n'
+ +'<span class="hl">Happy birthday, Leen.</span> Shine on.';
+var letterDone=false;
+function typeLetter(){if(letterDone)return;letterDone=true;
+ var el=$('letterText');el.classList.add('cursor-blink');
+ if(REDUCED){el.innerHTML=LETTER.replace(/\n/g,'<br>');
+  el.classList.remove('cursor-blink');$('letterSign').style.opacity=1;
+  $('letterNext').style.display='block';return}
+ var plain=LETTER,i=0,out='';
+ var iv=setInterval(function(){
+  if(plain[i]==='<'){var end=plain.indexOf('>',i);out+=plain.slice(i,end+1);i=end+1}
+  else if(plain[i]==='\n'){out+='<br>';i++}
+  else{out+=plain[i];i++}
+  el.innerHTML=out;
+  if(i>=plain.length){clearInterval(iv);el.classList.remove('cursor-blink');
+   $('letterSign').style.transition='opacity 1.2s';$('letterSign').style.opacity=1;
+   $('letterNext').style.display='block';
+   burst.fire(0,5,2,.9)}},26)}
+$('letterNext').onclick=function(){showFinale()};
+
+/* ---------- finale ---------- */
+var candlesLit=true;
+function showFinale(){showAct('act-finale',6);candlesLit=true;
+ flames.forEach(function(f){f.visible=true});
+ $('blowBtn').style.display='block';$('replayBtn').style.display='none';
+ $('finaleSub').textContent='Close your eyes, make a wish… then tap the candles out.';
+ flyCamera(new THREE.Vector3(0,4.6,MOBILE?20:15.5),new THREE.Vector3(0,2.4,0),2.6,function(){})}
+function blowCandles(){if(!candlesLit)return;candlesLit=false;
+ flames.forEach(function(f,i){setTimeout(function(){f.visible=false},i*260)});
+ setTimeout(function(){fwOn=true;fwTimer=0;
+  burst.fire(0,6,0,1.8);
+  $('finaleSub').textContent='Your wish is on its way to the stars, Leen. Happy birthday! 🎂';
+  $('blowBtn').style.display='none';$('replayBtn').style.display='block'},1500)}
+$('blowBtn').onclick=blowCandles;
+renderer.domElement.addEventListener('click',function(){
+ if(actIndex===6&&candlesLit)blowCandles()});
+$('replayBtn').onclick=function(){location.href=location.pathname};
+
+/* ---------- render loop ---------- */
+var clock=new THREE.Clock(),elapsed=0;
+function animate(){requestAnimationFrame(animate);
+ var dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+ if(camAnim){camAnim.t+=dt;var t=clamp(camAnim.t/camAnim.dur,0,1),e=ease(t);
+  camera.position.lerpVectors(camAnim.fromP,camAnim.toP,e);
+  controls.target.lerpVectors(camAnim.fromT,camAnim.toT,e);
+  camera.lookAt(controls.target);
+  if(t>=1){var done=camAnim.done;camAnim=null;if(done)done()}}
+ else if(controls.enabled)controls.update();
+ else camera.lookAt(controls.target);
+ if(galaxy.visible&&!REDUCED)galaxy.rotation.y+=dt*.045;
+ phraseSprites.forEach(function(sp){sp.userData.ang+=dt*sp.userData.speed;
+  sp.position.set(Math.cos(sp.userData.ang)*sp.userData.r,sp.userData.y,
+   Math.sin(sp.userData.ang)*sp.userData.r)});
+ /* fade phrases out before they reach the bottom-center controls zone
+    (hint + Continue button + progress dots) so nothing renders behind them */
+ if(galaxy.visible){galaxy.updateMatrixWorld();
+  var v=new THREE.Vector3();
+  phraseSprites.forEach(function(sp){sp.getWorldPosition(v);v.project(camera);
+   var sx=(v.x*.5+.5)*innerWidth,sy=(-v.y*.5+.5)*innerHeight;
+   var dx=Math.abs(sx-innerWidth/2),zoneW=Math.min(580,innerWidth*.48);
+   var fx=clamp((zoneW-dx)/150,0,1);           /* 1 = horizontally in zone */
+   var fy=clamp((sy-(innerHeight-235))/65,0,1); /* 1 = down in controls band */
+   sp.material.opacity=1-fx*fy})}
+ flames.forEach(function(f,i){if(f.visible){
+  var s=.58+Math.sin(elapsed*11+f.userData.phase)*.1;
+  f.scale.set(s,s*1.55,1)}});
+ var crown=cake.getObjectByName('crown');
+ if(crown&&!REDUCED){crown.rotation.y+=dt*.5;
+  crown.position.y=Math.sin(elapsed*1.6)*.14}
+ if(snow.visible&&!REDUCED){snow.rotation.y+=dt*.016;
+  snow.position.y=-((elapsed*.55)%6)}
+ if(tunnel.visible&&!REDUCED)tunnel.rotation.z+=dt*.55;
+ burst.step(dt,.55);
+ fireworks.forEach(function(f){f.step(dt,.34)});
+ if(fwOn){fwTimer-=dt;
+  if(fwTimer<=0){fwTimer=.55+Math.random()*.7;
+   var f=fireworks[Math.floor(Math.random()*fireworks.length)];
+   f.fire((Math.random()-.5)*22,6+Math.random()*8,-4-Math.random()*8,1.25)}}
+ renderer.render(scene,camera)}
+animate();
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+/* screenshot / deep-link hooks: ?act=0..6 (harmless) */
+(function(){var m=location.search.match(/act=(\d)/);if(!m)return;
+ var n=+m[1];opened=true;galaxy.visible=true;snow.visible=true;
+ camera.position.set(0,8.5,MOBILE?29:21);controls.target.set(0,1.6,0);
+ if(n===0){galaxy.visible=false;snow.visible=false;showAct('act-gift',0)}
+ else if(n===2){controls.enabled=true;showAct('act-galaxy',2)}
+ else if(n===3){showAct('act-lock',3)}
+ else if(n===4){showAlbum()}
+ else if(n===5){showAct('act-letter',5);typeLetter()}
+ else if(n===6){showFinale();if(location.search.indexOf('blown')>-1)
+  setTimeout(blowCandles,400)}
+ else{showAct('act-galaxy',2)}})();
+</script>
+</body>
+</html>

@@ -500,7 +500,7 @@ $('galaxyNext').onclick=function(){controls.enabled=false;showAct('act-lock',3)}
    base64 of IV || ciphertext || auth tag). The key is derived in the
    browser from the typed password via PBKDF2-SHA256. The password
    itself is never stored anywhere in this site. */
-var ENC_SALT_B64='xShxLFY03x5x6f6VX5lpUQ==',ENC_ITER=310000,ENC_COUNT=14;
+var ENC_SALT_B64='TLOBaa7tJFhn0qG3v0PVJw==',ENC_ITER=310000,ENC_COUNT=14;
 var photoURLs=[],albumUnlocked=false;
 function b64ToBytes(b64){var bin=atob(b64),out=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
